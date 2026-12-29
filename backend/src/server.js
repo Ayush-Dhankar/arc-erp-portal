@@ -27,9 +27,25 @@ const scoringConfigRoutes = require('./routes/scoringConfig');
 
 const app = express();
 
+const allowedOrigins = process.env.CLIENT_ORIGIN
+  ? process.env.CLIENT_ORIGIN.split(',')
+      .map((o) => o.trim().replace(/\/+$/, ''))
+      .filter(Boolean)
+  : [];
+
 app.use(
   cors({
-    origin: process.env.CLIENT_ORIGIN ? process.env.CLIENT_ORIGIN.split(',') : '*',
+    origin: (origin, callback) => {
+      // Allow requests with no origin (health checks, curl, server-to-server)
+      if (!origin || allowedOrigins.length === 0) {
+        return callback(null, true);
+      }
+      const normalized = origin.trim().replace(/\/+$/, '');
+      if (allowedOrigins.includes(normalized)) {
+        return callback(null, true);
+      }
+      return callback(new Error(`Origin ${origin} not allowed by CORS`));
+    },
     credentials: true,
   })
 );
@@ -79,6 +95,11 @@ app.use((req, res) => {
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5001;
+
+if (!process.env.JWT_SECRET) {
+  console.error('JWT_SECRET is not set in environment variables.');
+  process.exit(1);
+}
 
 connectDB()
   .then(() => {

@@ -121,11 +121,11 @@ node src/seed/seed.js --reset
 
 | Role | Email | Password | Access |
 |---|---|---|---|
-| **Admin** | `admin@arcerp.org` | `Admin@123` | Full ERP management |
-| **Parent** (Arjun Menon) | `parent.arjun@example.org` | `Parent@123` | Authorized view for STU-001 |
-| **Parent** (Lakshmi Narayanan) | `parent.lakshmi@example.org` | `Parent@123` | Authorized view for STU-002 |
+| **Admin** | Set via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` env vars | Full ERP management |
+| **Parent** | Created by Admin or self-registered via `/register` | Authorized student view |
+| **Doctor / Specialist** | Created by Admin in **Doctors & Specialists** | Assigned student view |
 
-> All student, parent, specialist, and trainer records created by the seed script are completely fictional.
+> **Security Note:** Do not commit default passwords or `.env` files to GitHub. All passwords are stored as one-way `bcryptjs` hashes in MongoDB. Change any initial/seed passwords before production use. All demonstration records are fictional.
 
 ### 3. Start the Backend Server
 

@@ -389,10 +389,17 @@ async function seedDatabase() {
   }
 
   // 1. Admin account
+  const adminEmail = process.env.SEED_ADMIN_EMAIL || 'admin@arcerp.org';
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  const parentPassword = process.env.SEED_PARENT_PASSWORD;
+  if (!adminPassword || !parentPassword) {
+    throw new Error('Set SEED_ADMIN_PASSWORD and SEED_PARENT_PASSWORD env vars before running seed.');
+  }
+
   const adminUser = await User.create({
     name: 'ERP Administrator',
-    email: 'admin@arcerp.org',
-    password: 'Admin@123',
+    email: adminEmail,
+    password: adminPassword,
     role: 'admin',
     isActive: true,
   });
@@ -606,7 +613,7 @@ async function seedDatabase() {
   const parentUserA = await User.create({
     name: parentA.name,
     email: parentA.email,
-    password: 'Parent@123',
+    password: parentPassword,
     role: 'parent',
     parentProfile: parentA._id,
     isActive: true,
@@ -631,7 +638,7 @@ async function seedDatabase() {
   const parentUserB = await User.create({
     name: parentB.name,
     email: parentB.email,
-    password: 'Parent@123',
+    password: parentPassword,
     role: 'parent',
     parentProfile: parentB._id,
     isActive: true,
@@ -1138,12 +1145,7 @@ async function seedDatabase() {
   ]);
 
   console.log('Seed completed successfully!');
-  console.log('-------------------------------------------');
-  console.log('Demo Login Accounts:');
-  console.log('  Admin:  admin@arcerp.org / Admin@123');
-  console.log('  Parent: parent.arjun@example.org / Parent@123');
-  console.log('  Parent: parent.lakshmi@example.org / Parent@123');
-  console.log('-------------------------------------------');
+  console.log('Initial admin and demo parent accounts created using SEED_* env vars (passwords not logged).');
 
   await mongoose.disconnect();
 }

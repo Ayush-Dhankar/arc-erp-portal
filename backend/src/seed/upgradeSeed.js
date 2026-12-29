@@ -221,22 +221,23 @@ async function runUpgradeSeed() {
     }
   }
 
-  // 4. Create independent login accounts for all active specialists missing one
+  // 4. Create independent login accounts for active specialists missing one (only when SEED_SPECIALIST_PASSWORD is provided)
+  const specialistPassword = process.env.SEED_SPECIALIST_PASSWORD;
   const allSpecs = await Specialist.find({ status: 'Active' });
   for (const sp of allSpecs) {
-    if (!sp.user && sp.email) {
+    if (!sp.user && sp.email && specialistPassword) {
       const email = sp.email.toLowerCase().trim();
       let user = await User.findOne({ email });
       if (!user) {
         user = await User.create({
           name: sp.name,
           email,
-          password: 'Doctor@123',
+          password: specialistPassword,
           role: 'specialist',
           specialistProfile: sp._id,
           isActive: true,
         });
-        console.log(`Created specialist login: ${email} / Doctor@123`);
+        console.log(`Created specialist login: ${email} (password from SEED_SPECIALIST_PASSWORD)`);
       }
       sp.user = user._id;
       await sp.save();
